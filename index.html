@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TikTok Streak Guard - Never Lose Your Flame</title>
+  <title>TikTok Streak Guard - Cloud Scheduler Hub</title>
   <!-- SEO Meta Tags -->
-  <meta name="description" content="A premium, automated alert and quick-launch dashboard to make sure you never lose your TikTok streak. Integrates with Telegram notifications.">
+  <meta name="description" content="A premium, automated alert and quick-launch dashboard to make sure you never lose your TikTok streak. Powered by GitHub Actions.">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,11 +20,11 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo">
-          <i class="fa-solid fa-fire"></i>
+          <i class="fa-solid fa-fire animate-glow"></i>
         </div>
         <div class="brand-text">
           <h1>Streak Guard</h1>
-          <p>TikTok Flame Protector v1.0</p>
+          <p>Cloud Flame Protector v2.0 • GitHub Actions Integrated</p>
         </div>
       </div>
       <div class="streak-counter-bubble">
@@ -48,7 +48,7 @@
               <span class="prefix">@</span>
               <input type="text" id="partner-username" placeholder="username" required>
             </div>
-            <span class="help-text">We'll use this to generate direct chat launch links.</span>
+            <span class="help-text">We'll use this to open the direct chat room.</span>
           </div>
 
           <div class="form-group">
@@ -58,13 +58,23 @@
 
           <div class="form-row">
             <div class="form-group half">
-              <label for="reminder-time">Daily Alert Time</label>
+              <label for="reminder-time">Daily Alert Time (Local)</label>
               <input type="time" id="reminder-time" value="09:00" required>
             </div>
             <div class="form-group half">
-              <label for="streak-count">Current Streak Days</label>
-              <input type="number" id="streak-count" min="0" value="0">
+              <label for="timezone-offset">Timezone</label>
+              <select id="timezone-offset">
+                <option value="7" selected>Asia/Jakarta (GMT+7)</option>
+                <option value="8">Asia/Makassar (GMT+8)</option>
+                <option value="9">Asia/Jayapura (GMT+9)</option>
+                <option value="0">Greenwich (GMT+0)</option>
+              </select>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="streak-count">Current Streak Days</label>
+            <input type="number" id="streak-count" min="0" value="0">
           </div>
 
           <button type="submit" class="btn btn-primary" id="save-config-btn">Save Configuration</button>
@@ -82,7 +92,7 @@
             <div class="circular-progress-timer" id="timer-progress-ring">
               <div class="timer-values">
                 <span class="time-left" id="countdown-text">14:23:45</span>
-                <span class="time-label">Until Daily Alert</span>
+                <span class="time-label">Until Next Alert</span>
               </div>
             </div>
           </div>
@@ -91,36 +101,80 @@
             <button class="btn btn-action-launch" id="launch-dm-btn">
               <i class="fa-brands fa-tiktok"></i> Open TikTok & Send Message
             </button>
-            <span class="action-help-text">Copies your custom message and opens your partner's DM link.</span>
+            <span class="action-help-text">Copies message to clipboard and opens partner's TikTok.</span>
           </div>
         </div>
       </section>
 
-      <!-- Telegram Bot Integration -->
+      <!-- Cloud Notification Setup -->
       <section class="card integration-card">
         <div class="card-header">
-          <h3><i class="fa-brands fa-telegram text-cyan"></i> Telegram Bot Alert Setup</h3>
-          <span class="status-indicator-badge text-cyan" id="tg-status">Standby</span>
+          <h3><i class="fa-solid fa-bell text-cyan"></i> Notification Channel</h3>
+          <select id="notification-channel-select" class="badge-select">
+            <option value="discord" selected>Discord Webhook</option>
+            <option value="whatsapp">WhatsApp (CallMeBot)</option>
+          </select>
         </div>
         <div class="integration-content">
-          <p class="integration-desc">Set up a free Telegram Bot to send daily alert messages directly to your phone when it's time to send the streak!</p>
+          <!-- Discord Config Area -->
+          <div id="discord-config-area" class="channel-config-area">
+            <p class="integration-desc">Alerts are sent to a Discord channel via Webhook. Paste your Discord Webhook URL below:</p>
+            <div class="form-group">
+              <label for="discord-webhook-url">Discord Webhook URL</label>
+              <input type="text" id="discord-webhook-url" placeholder="https://discord.com/api/webhooks/...">
+            </div>
+          </div>
+
+          <!-- WhatsApp Config Area -->
+          <div id="whatsapp-config-area" class="channel-config-area" style="display: none;">
+            <p class="integration-desc">Alerts are sent to your WhatsApp via CallMeBot. Enter your phone and CallMeBot API key:</p>
+            <div class="form-row">
+              <div class="form-group half">
+                <label for="wa-phone">Phone Number (intl.)</label>
+                <input type="text" id="wa-phone" placeholder="+628123456789">
+              </div>
+              <div class="form-group half">
+                <label for="wa-apikey">CallMeBot API Key</label>
+                <input type="text" id="wa-apikey" placeholder="123456">
+              </div>
+            </div>
+          </div>
+
+          <div class="integration-actions">
+            <button class="btn btn-secondary" id="save-notif-btn">Save Notification Config</button>
+            <button class="btn btn-test-notif" id="test-notif-btn">Send Test Notification</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GitHub Actions Generator -->
+      <section class="card workflow-card">
+        <div class="card-header">
+          <h3><i class="fa-brands fa-github text-cyan"></i> GitHub Actions Scheduler</h3>
+          <span class="status-indicator-badge text-cyan">Automated</span>
+        </div>
+        <div class="workflow-content">
+          <p class="integration-desc">Your GitHub Actions workflow will run automatically on the selected schedule. Below is your generated cron schedule configuration:</p>
           
-          <form class="integration-form" id="tg-config-form" onsubmit="return false;">
-            <div class="form-group">
-              <label for="tg-bot-token">Telegram Bot Token</label>
-              <input type="password" id="tg-bot-token" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+          <div class="cron-display">
+            <div class="cron-item">
+              <span class="cron-label">Calculated Cron (UTC)</span>
+              <code id="generated-cron-text">0 2 * * *</code>
             </div>
+            <div class="cron-item">
+              <span class="cron-label">Target Hour</span>
+              <span id="target-time-info">09:00 AM WIB</span>
+            </div>
+          </div>
 
-            <div class="form-group">
-              <label for="tg-chat-id">Your Telegram Chat ID</label>
-              <input type="text" id="tg-chat-id" placeholder="987654321">
-            </div>
-
-            <div class="integration-actions">
-              <button class="btn btn-secondary" id="save-tg-btn">Save Telegram Config</button>
-              <button class="btn btn-test-tg" id="test-tg-btn">Send Test Alert</button>
-            </div>
-          </form>
+          <div class="workflow-instructions">
+            <h4>How to activate:</h4>
+            <ol class="setup-steps">
+              <li>Commit the file <code>.github/workflows/streak-reminder.yml</code> to your repository (already generated locally).</li>
+              <li>Go to your GitHub repo <strong>Settings -> Secrets and variables -> Actions</strong>.</li>
+              <li>Add the required Repository Secrets (e.g. <code>PARTNER_USERNAME</code>, <code>DISCORD_WEBHOOK_URL</code>) as shown in the README.</li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -132,8 +186,8 @@
         </div>
         <div class="logs-wrapper">
           <div class="logs-body" id="logs-terminal">
-            <div class="log-line">[19:48:53] SYSTEM: Streak Guard initialized.</div>
-            <div class="log-line">[19:48:53] INFO: Waiting for user configuration...</div>
+            <div class="log-line">[19:52:26] SYSTEM: Streak Guard Cloud Scheduler initialized.</div>
+            <div class="log-line">[19:52:26] INFO: Waiting for user configuration...</div>
           </div>
         </div>
       </section>

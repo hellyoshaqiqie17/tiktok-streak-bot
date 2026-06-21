@@ -1,0 +1,30 @@
+name: TikTok Streak Reminder
+
+on:
+  schedule:
+    # Run daily. The default below is 02:00 AM UTC (09:00 AM WIB).
+    # You can change this cron expression based on the generated value in the web UI.
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allow manual trigger from GitHub interface
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Reminder Script
+        env:
+          PARTNER_USERNAME: ${{ secrets.PARTNER_USERNAME }}
+          STREAK_MESSAGE: ${{ secrets.STREAK_MESSAGE }}
+          NOTIFICATION_CHANNEL: ${{ secrets.NOTIFICATION_CHANNEL }} # discord or whatsapp
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }} # Required if channel is discord
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }} # Required if channel is whatsapp
+          WHATSAPP_API_KEY: ${{ secrets.WHATSAPP_API_KEY }} # Required if channel is whatsapp
+        run: node reminder.js
