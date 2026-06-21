@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Streak Guard - Never Lose Your Flame</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium, automated alert and quick-launch dashboard to make sure you never lose your TikTok streak. Integrates with Telegram notifications.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-fire"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Streak Guard</h1>
+          <p>TikTok Flame Protector v1.0</p>
+        </div>
+      </div>
+      <div class="streak-counter-bubble">
+        <span class="emoji">🔥</span>
+        <span class="count" id="streak-days-display">0 Days</span>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Configuration Form -->
+      <section class="card config-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-gears text-cyan"></i> Streak Settings</h3>
+        </div>
+        <form class="config-form" id="streak-config-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="partner-username">Partner's TikTok Username</label>
+            <div class="input-prefix-wrapper">
+              <span class="prefix">@</span>
+              <input type="text" id="partner-username" placeholder="username" required>
+            </div>
+            <span class="help-text">We'll use this to generate direct chat launch links.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="streak-message">Custom Streak Message</label>
+            <input type="text" id="streak-message" value="🔥 Pagi sayang! Jangan lupa nyalain apinya yaa!" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="reminder-time">Daily Alert Time</label>
+              <input type="time" id="reminder-time" value="09:00" required>
+            </div>
+            <div class="form-group half">
+              <label for="streak-count">Current Streak Days</label>
+              <input type="number" id="streak-count" min="0" value="0">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="save-config-btn">Save Configuration</button>
+        </form>
+      </section>
+
+      <!-- Countdown & Quick Action -->
+      <section class="card status-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-hourglass-half text-red"></i> Streak Window Status</h3>
+          <span class="status-indicator-badge text-emerald" id="time-status">Active</span>
+        </div>
+        <div class="status-content">
+          <div class="timer-gauge-container">
+            <div class="circular-progress-timer" id="timer-progress-ring">
+              <div class="timer-values">
+                <span class="time-left" id="countdown-text">14:23:45</span>
+                <span class="time-label">Until Daily Alert</span>
+              </div>
+            </div>
+          </div>
+          <!-- Quick DM launcher -->
+          <div class="action-area">
+            <button class="btn btn-action-launch" id="launch-dm-btn">
+              <i class="fa-brands fa-tiktok"></i> Open TikTok & Send Message
+            </button>
+            <span class="action-help-text">Copies your custom message and opens your partner's DM link.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Telegram Bot Integration -->
+      <section class="card integration-card">
+        <div class="card-header">
+          <h3><i class="fa-brands fa-telegram text-cyan"></i> Telegram Bot Alert Setup</h3>
+          <span class="status-indicator-badge text-cyan" id="tg-status">Standby</span>
+        </div>
+        <div class="integration-content">
+          <p class="integration-desc">Set up a free Telegram Bot to send daily alert messages directly to your phone when it's time to send the streak!</p>
+          
+          <form class="integration-form" id="tg-config-form" onsubmit="return false;">
+            <div class="form-group">
+              <label for="tg-bot-token">Telegram Bot Token</label>
+              <input type="password" id="tg-bot-token" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+            </div>
+
+            <div class="form-group">
+              <label for="tg-chat-id">Your Telegram Chat ID</label>
+              <input type="text" id="tg-chat-id" placeholder="987654321">
+            </div>
+
+            <div class="integration-actions">
+              <button class="btn btn-secondary" id="save-tg-btn">Save Telegram Config</button>
+              <button class="btn btn-test-tg" id="test-tg-btn">Send Test Alert</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Logs Terminal -->
+      <section class="card logs-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-terminal text-red"></i> System Activity Log</h3>
+          <button class="clear-logs-btn" id="clear-logs-btn">Clear</button>
+        </div>
+        <div class="logs-wrapper">
+          <div class="logs-body" id="logs-terminal">
+            <div class="log-line">[19:48:53] SYSTEM: Streak Guard initialized.</div>
+            <div class="log-line">[19:48:53] INFO: Waiting for user configuration...</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>
